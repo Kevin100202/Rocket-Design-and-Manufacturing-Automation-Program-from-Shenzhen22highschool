@@ -1,0 +1,76 @@
+name: openrocket-smart-bridge
+version: 2.0.0
+description: "智能多格式OpenRocket桥接Skill - 支持JSON/Python/PARAMS/自然语言4种输入格式，自动识别并转换为OpenRocket API调用"
+author: OpenClaw User
+
+# 输入Schema - 支持多格式输入
+input_schema:
+  type: object
+  properties:
+    input:
+      type: string
+      description: "输入内容（支持4种格式：JSON指令/Python代码/PARAMS键值对/自然语言描述）"
+  required:
+    - input
+
+# 输出Schema - 统一JSON输出
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+      description: "执行是否成功"
+    error:
+      type: string
+      description: "错误信息（当success=false时）"
+    max_altitude_m:
+      type: number
+      description: "最大高度（米）"
+    max_velocity_mps:
+      type: number
+      description: "最大速度（米/秒）"
+    max_acceleration_g:
+      type: number
+      description: "最大加速度（G）"
+    apogee_time_s:
+      type: number
+      description: "到达顶点时间（秒）"
+    flight_time_s:
+      type: number
+      description: "飞行时间（秒）"
+    landing_velocity_mps:
+      type: number
+      description: "着陆速度（米/秒）"
+    stability_caliber:
+      type: number
+      description: "稳定性口径"
+  required:
+    - success
+
+# 运行环境要求
+runtime:
+  python_version: ">=3.8"
+  dependencies:
+    - JPype1>=1.4.0
+    - numpy>=1.20.0
+
+# 使用示例
+examples:
+  - name: "JSON格式 - 加载火箭"
+    input: |
+      {
+        "action": "load_rocket",
+        "file_path": "SoundingRocket.ork"
+      }
+  
+  - name: "Python格式 - 修改参数"
+    input: |
+      bridge.set_parameter("Rocket/Sustainer/Nose cone", "length", 0.6)
+  
+  - name: "PARAMS格式 - 运行仿真"
+    input: |
+      ACTION=run_simulation
+      SIM_INDEX=0
+  
+  - name: "自然语言格式 - 关闭JVM"
+    input: "关闭JVM"
